@@ -17,7 +17,7 @@
 ## Contexto e Problema
 As doenças cardiovasculares são a principal causa de morte no mundo. O desafio enfrentado por instituições de saúde é constante, e com isso em mente percebi que a IA pode fazer mais do que gerar vídeos engraçados e dar respostas de pesquisas, a Inteligência artificial pode auxiliar no salvamento de vidas. Este projeto entrega:
 
-- Precisão: Um modelo que identifica 86% dos casos críticos (Recall).
+- Precisão: Um modelo que identifica 84% dos casos críticos (Recall).
 
 - Agilidade: Um dashboard que informa e aponta pontos importantes sobre os pacientes da base utilizada e o modelo treinado.
 
@@ -40,6 +40,19 @@ Utilizei uma arquitetura de Stacking Ensemble, combinando o poder de três model
 - Meta-Learner: Regressão Logística para o veredito final.
 
 - Resultado: Alcancei um ROC AUC de 0.93, demonstrando alta capacidade de distinção entre classes.
+
+### Correção (dez/2026): vazamento de dados
+Na primeira versão, o colesterol zerado (172 dos 918 pacientes, "não medido") era preenchido com a média de grupos que usavam a própria resposta (`HeartDisease`), e isso acontecia antes de separar treino e teste. O valor preenchido carregava uma pista de quem era doente, e as métricas ficavam otimistas.
+
+Agora o preenchimento usa só sexo e faixa etária e virou uma etapa do pipeline, aprendida apenas com o treino. Com isso, no mesmo conjunto de teste:
+
+| Métrica | Antes | Depois |
+|---|---|---|
+| ROC AUC | 0,93 | 0,93 |
+| Recall (doentes) | 0,86 | 0,84 |
+| Acurácia | 0,88 | 0,86 |
+
+O modelo da aplicação web e os dados do dashboard foram gerados de novo a partir do notebook corrigido. Na aplicação, colesterol 0 ou em branco passa a ser tratado como "não medido".
 
 ## O Dashboard de Analytics
 O painel no Power BI foi desenhado seguindo princípios de Storytelling de Dados:

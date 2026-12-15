@@ -23,12 +23,37 @@ class OrdinalMapper(BaseEstimator, TransformerMixin):
             X_out[col] = X_out[col].fillna(-1) 
         X_out = X_out.astype(int)
         return X_out
-    
+
+# Precisa ser igual à classe do notebook: o modelo salvo usa esta etapa do pipeline.
+# Colesterol 0 ou vazio ("não medido") vira a mediana de sexo x faixa etária aprendida no treino.
+BINS_IDADE = [0, 30, 40, 50, 60, 70, 200]
+LABELS_IDADE = ['0-30', '31-40', '41-50', '51-60', '61-70', '71+']
+
+class CholesterolImputer(BaseEstimator, TransformerMixin):
+    def fit(self, X, y=None):
+        idade = pd.to_numeric(X['Age'], errors='coerce')
+        colesterol = pd.to_numeric(X['Cholesterol'], errors='coerce')
+        medido = colesterol > 0
+        faixa = pd.cut(idade[medido], bins=BINS_IDADE, labels=LABELS_IDADE, include_lowest=True)
+        self.medianas_ = colesterol[medido].groupby([X.loc[medido, 'Sex'], faixa], observed=True).median().to_dict()
+        self.mediana_geral_ = float(colesterol[medido].median())
+        return self
+
+    def transform(self, X):
+        X = X.copy()
+        X['Cholesterol'] = pd.to_numeric(X['Cholesterol'], errors='coerce').astype(float)
+        faltando = X['Cholesterol'].isna() | (X['Cholesterol'] <= 0)
+        faixa = pd.cut(pd.to_numeric(X['Age'], errors='coerce'), bins=BINS_IDADE, labels=LABELS_IDADE, include_lowest=True)
+        preenchido = [self.medianas_.get((s, f), self.mediana_geral_) for s, f in zip(X['Sex'], faixa)]
+        X.loc[faltando, 'Cholesterol'] = pd.Series(preenchido, index=X.index)[faltando]
+        return X
+
 app = Flask(__name__)
 CORS(app)
 
 import __main__
 __main__.OrdinalMapper = OrdinalMapper
+__main__.CholesterolImputer = CholesterolImputer
 
 try:
     model = joblib.load('modelo_final_previsao_cardiaca.joblib')

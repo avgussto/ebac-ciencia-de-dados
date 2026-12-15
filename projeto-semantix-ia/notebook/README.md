@@ -9,7 +9,7 @@ Etapas executadas:
 
 - Análise Exploratória (EDA): Identificação de padrões comparando variáveis e a correlação entre as elas na base 
 
-- Pré-processamento: Seleção de features, normalização dos dados, e criação do pipeline para treinamento
+- Pré-processamento: Seleção de features, normalização dos dados, e criação do pipeline para treinamento. O colesterol zerado é preenchido dentro do pipeline (mediana por sexo e faixa etária, aprendida só com o treino)
 
 - Treinamento e Avaliação: Treinamento do modelo de Stacking e avaliação com testes de validação cruzada
 
@@ -22,8 +22,14 @@ Utilização de Stacking com modelos robustos para formar o melhor modelo possí
 
 ## Resultados e Métricas
 
-- Acurácia: 88%
-
-- F1-Score: 0,90 para a classe 1 (Pacientes doentes)
+Conjunto de teste com 184 pacientes:
 
 - ROC-AUC: 0,93
+
+- Recall: 84% para a classe 1 (90 dos 107 pacientes doentes)
+
+- F1-Score: 0,88 para a classe 1
+
+- Acurácia: 86%
+
+Correção (dez/2026): a primeira versão preenchia o colesterol zerado usando a variável alvo, antes de separar treino e teste (vazamento de dados), e reportava acurácia de 88% e recall de 86%. Os números acima são os do notebook corrigido.
