@@ -28,7 +28,7 @@ A organização deste repositório é modular para facilitar a manutenção e au
 
 - /notebook: Contém todo o ciclo de vida da IA (Limpeza, EDA, Treinamento, Stacking, Hiperparâmetros, etc).
 
-- /dashboard: Arquivo .pbix e documentação das KPIs de impacto de negócio.
+- /dashboard-bi: Projeto do Power BI (Heartly.pbip), com as bases em /data.
 
 - /web: Código-fonte da interface web para consultas em tempo real.
 
@@ -79,7 +79,7 @@ O painel no Power BI foi desenhado seguindo princípios de Storytelling de Dados
 
 - Para ver o modelo: navegue até /notebooks e execute o Jupyter.
 
-- Para o Dashboard: abra o arquivo na pasta /dashboard com o Power BI Desktop.
+- Para o Dashboard: abra o Heartly.pbip da pasta /dashboard-bi com o Power BI Desktop.
 
 - Para o site: clique [aqui](https://heartly-y6hj.onrender.com) ou copie e cole o link https://heartly-y6hj.onrender.com
 
