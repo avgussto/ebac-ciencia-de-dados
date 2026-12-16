@@ -3,3 +3,6 @@ __pycache__/
 *.pyc
 .vscode/
 .env
+# Power BI (cache e configuracoes locais)
+**/.pbi/localSettings.json
+**/.pbi/cache.abf

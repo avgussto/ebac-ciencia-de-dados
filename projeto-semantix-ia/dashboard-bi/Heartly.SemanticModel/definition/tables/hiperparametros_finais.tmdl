@@ -1,0 +1,44 @@
+table hiperparametros_finais
+	lineageTag: 6494cd8a-ae23-4c63-b29e-dc832611696b
+
+	column Modelo
+		dataType: string
+		lineageTag: fdaf8c38-9a94-44ba-af59-44afc3e50bc1
+		summarizeBy: none
+		sourceColumn: Modelo
+
+		annotation SummarizationSetBy = User
+
+	column Hiperparâmetro
+		dataType: string
+		lineageTag: 40e9a1d4-39a1-4502-a0c0-1ec43d35134d
+		summarizeBy: none
+		sourceColumn: Hiperparâmetro
+
+		annotation SummarizationSetBy = User
+
+	column Valor
+		dataType: string
+		lineageTag: 156d31ac-b955-4ccd-b79b-4353c394842c
+		summarizeBy: none
+		sourceColumn: Valor
+
+		annotation SummarizationSetBy = User
+
+	partition hiperparametros_finais = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents("C:\Users\SERGIO\Desktop\ebac-ciencia-de-dados\projeto-semantix-ia\dashboard-bi\data\hiperparametros_finais.csv"),[Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.None]),
+				    Cabecalhos = Table.PromoteHeaders(Fonte, [PromoteAllScalars=true]),
+				    Renomeado = Table.RenameColumns(Cabecalhos, List.Zip({Table.ColumnNames(Cabecalhos), {"Chave", "Bruto"}})),
+				    Partes = Table.AddColumn(Renomeado, "Partes", each Text.Split([Chave], "__")),
+				    Modelo = Table.AddColumn(Partes, "Modelo", each Record.FieldOrDefault([xgb = "XGBoost", rf = "Random Forest", catboost = "CatBoost", final_estimator = "Regressão logística (meta)"], [Partes]{1}, [Partes]{1}), type text),
+				    Parametro = Table.AddColumn(Modelo, "Hiperparâmetro", each Record.FieldOrDefault([n_estimators = "Nº de árvores", max_depth = "Profundidade máxima", depth = "Profundidade", learning_rate = "Taxa de aprendizado", C = "C (regularização)", solver = "Solver", penalty = "Penalidade"], [Partes]{2}, [Partes]{2}), type text),
+				    Valor = Table.AddColumn(Parametro, "Valor", each let n = try Number.FromText([Bruto], "en-US") otherwise null in if n = null then [Bruto] else if Number.Round(n) = n then Text.From(n) else Text.From(Number.Round(n, 3), "pt-BR"), type text),
+				    Final = Table.SelectColumns(Valor, {"Modelo", "Hiperparâmetro", "Valor"})
+				in
+				    Final
+
+	annotation PBI_ResultType = Table
+

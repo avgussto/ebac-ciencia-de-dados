@@ -1,0 +1,19 @@
+model Model
+	culture: pt-BR
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: pt-BR
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation PBI_QueryOrder = ["heart1","previsoes_para_powerbi","importancia_media","metricas_performance","matriz_confusao","hiperparametros_finais"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table heart1
+ref table previsoes_para_powerbi
+ref table importancia_media
+ref table metricas_performance
+ref table matriz_confusao
+ref table hiperparametros_finais
+

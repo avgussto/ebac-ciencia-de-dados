@@ -1,0 +1,57 @@
+table metricas_performance
+	lineageTag: 02629010-01b0-44f2-949d-376795c22741
+
+	measure ROC-AUC = CALCULATE(MAX(metricas_performance[Valor]), metricas_performance[Atributo] = "ROC_AUC")
+		formatString: 0.00
+		lineageTag: aded3b9d-0649-4dbe-93b2-b65ae5076ce5
+
+	measure 'Recall (doentes encontrados)' = CALCULATE(MAX(metricas_performance[Valor]), metricas_performance[Atributo] = "Recall")
+		formatString: 0%
+		lineageTag: f1e6fd97-dc52-4463-ac58-1e76f946d337
+
+	measure 'F1 (doentes)' = CALCULATE(MAX(metricas_performance[Valor]), metricas_performance[Atributo] = "F1_Score")
+		formatString: 0.00
+		lineageTag: 1e92f378-c910-4c65-9d0b-807adc819c78
+
+	measure Acurácia = CALCULATE(MAX(metricas_performance[Valor]), metricas_performance[Atributo] = "Accuracy")
+		formatString: 0%
+		lineageTag: 89c8f78e-9184-4def-bc76-e5d25679a755
+
+	column Modelo
+		dataType: string
+		lineageTag: 6c90247c-30c0-4809-9162-e5f7a198bd75
+		summarizeBy: none
+		sourceColumn: Modelo
+
+		annotation SummarizationSetBy = User
+
+	column Atributo
+		dataType: string
+		lineageTag: 00f39992-2831-4e95-8f88-2e2b7c01bbf5
+		summarizeBy: none
+		sourceColumn: Atributo
+
+		annotation SummarizationSetBy = User
+
+	column Valor
+		dataType: double
+		formatString: 0.000
+		lineageTag: d0ec31a2-c2e1-43b9-9b3b-eb2e1a7c31fe
+		summarizeBy: none
+		sourceColumn: Valor
+
+		annotation SummarizationSetBy = User
+
+	partition metricas_performance = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents("C:\Users\SERGIO\Desktop\ebac-ciencia-de-dados\projeto-semantix-ia\dashboard-bi\data\metricas_performance.csv"),[Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.None]),
+				    Cabecalhos = Table.PromoteHeaders(Fonte, [PromoteAllScalars=true]),
+				    Tipos = Table.TransformColumnTypes(Cabecalhos, {{"ROC_AUC", type number}, {"F1_Score", type number}, {"Recall", type number}, {"Accuracy", type number}}, "en-US"),
+				    Longo = Table.UnpivotOtherColumns(Tipos, {"Modelo"}, "Atributo", "Valor")
+				in
+				    Longo
+
+	annotation PBI_ResultType = Table
+

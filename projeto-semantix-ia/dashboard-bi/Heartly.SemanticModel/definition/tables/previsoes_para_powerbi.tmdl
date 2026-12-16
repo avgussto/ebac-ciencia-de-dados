@@ -1,0 +1,136 @@
+table previsoes_para_powerbi
+	lineageTag: 07102284-ed9f-432c-aac4-59653821900c
+
+	measure 'Pacientes de teste' = COUNTROWS(previsoes_para_powerbi)
+		formatString: #,0
+		lineageTag: a3197888-16e4-4a31-b5fb-66014eda3980
+
+	measure 'Risco baixo (até 30%)' = CALCULATE(COUNTROWS(previsoes_para_powerbi), previsoes_para_powerbi[Probabilidade_Classe_1] <= 0.3) + 0
+		formatString: #,0
+		lineageTag: 304e21a5-0a0c-44b5-b722-f982162ca79d
+
+	measure 'Risco médio (30% a 70%)' = CALCULATE(COUNTROWS(previsoes_para_powerbi), previsoes_para_powerbi[Probabilidade_Classe_1] > 0.3, previsoes_para_powerbi[Probabilidade_Classe_1] <= 0.7) + 0
+		formatString: #,0
+		lineageTag: e8c9ec2f-db45-4be3-902b-67c4ca43e1e3
+
+	measure 'Risco alto (acima de 70%)' = CALCULATE(COUNTROWS(previsoes_para_powerbi), previsoes_para_powerbi[Probabilidade_Classe_1] > 0.7) + 0
+		formatString: #,0
+		lineageTag: 774a28fe-817f-4910-ae35-767e26e69886
+
+	column Paciente
+		dataType: int64
+		formatString: 0
+		lineageTag: 59d3853f-3d9b-4bac-89cb-f67a93ce185a
+		summarizeBy: none
+		sourceColumn: Paciente
+
+		annotation SummarizationSetBy = User
+
+	column Age
+		dataType: int64
+		formatString: 0
+		lineageTag: 7eaeba05-93f0-4818-bbfa-e9841b87bb93
+		summarizeBy: none
+		sourceColumn: Age
+
+		annotation SummarizationSetBy = User
+
+	column Cholesterol
+		dataType: int64
+		formatString: 0
+		lineageTag: 57a0674e-d24b-4e54-a66d-8b49467af8ae
+		summarizeBy: none
+		sourceColumn: Cholesterol
+
+		annotation SummarizationSetBy = User
+
+	column MaxHR
+		dataType: int64
+		formatString: 0
+		lineageTag: 2eadb293-412b-45ac-a41d-10641370a68d
+		summarizeBy: none
+		sourceColumn: MaxHR
+
+		annotation SummarizationSetBy = User
+
+	column Oldpeak
+		dataType: double
+		formatString: 0.0
+		lineageTag: d77b0f5c-8cae-414d-9332-f1454358706a
+		summarizeBy: none
+		sourceColumn: Oldpeak
+
+		annotation SummarizationSetBy = User
+
+	column Predicao_Classe
+		dataType: int64
+		formatString: 0
+		lineageTag: a1799aca-0f31-462f-a22d-d3436d88d920
+		summarizeBy: none
+		sourceColumn: Predicao_Classe
+
+		annotation SummarizationSetBy = User
+
+	column Probabilidade_Classe_1
+		dataType: double
+		formatString: 0%
+		lineageTag: 4836cdac-cf74-4740-9047-0b63c7af85d5
+		summarizeBy: none
+		sourceColumn: Probabilidade_Classe_1
+
+		annotation SummarizationSetBy = User
+
+	column Sexo
+		dataType: string
+		lineageTag: de05aa73-2c73-49e9-aef8-e04160fba8bc
+		summarizeBy: none
+		sourceColumn: Sexo
+
+		annotation SummarizationSetBy = User
+
+	column 'Dor no peito'
+		dataType: string
+		lineageTag: 281dc2b3-c80a-422b-bae9-3b910137ed31
+		summarizeBy: none
+		sourceColumn: Dor no peito
+
+		annotation SummarizationSetBy = User
+
+	column 'Faixa de risco'
+		dataType: string
+		lineageTag: 5f75e3ce-319d-4406-8671-787d0c71cf08
+		summarizeBy: none
+		sourceColumn: Faixa de risco
+		sortByColumn: 'Faixa ordem'
+
+		annotation SummarizationSetBy = User
+
+	column 'Faixa ordem'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: f40d2a89-fa6a-4113-a585-f60c944df4e5
+		summarizeBy: none
+		sourceColumn: Faixa ordem
+
+		annotation SummarizationSetBy = User
+
+	partition previsoes_para_powerbi = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents("C:\Users\SERGIO\Desktop\ebac-ciencia-de-dados\projeto-semantix-ia\dashboard-bi\data\previsoes_para_powerbi.csv"),[Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.None]),
+				    Cabecalhos = Table.PromoteHeaders(Fonte, [PromoteAllScalars=true]),
+				    Tipos = Table.TransformColumnTypes(Cabecalhos, {{"Age", Int64.Type}, {"Sex", Int64.Type}, {"ChestPainType", Int64.Type}, {"Cholesterol", type number}, {"MaxHR", Int64.Type}, {"Oldpeak", type number}, {"Predicao_Classe", Int64.Type}, {"Probabilidade_Classe_1", type number}}, "en-US"),
+				    Colesterol = Table.TransformColumns(Tipos, {{"Cholesterol", each Number.Round(_), Int64.Type}}),
+				    Indice = Table.AddIndexColumn(Colesterol, "Paciente", 1, 1, Int64.Type),
+				    Sexo = Table.AddColumn(Indice, "Sexo", each if [Sex] = 1 then "Feminino" else "Masculino", type text),
+				    Dor = Table.AddColumn(Sexo, "Dor no peito", each {"", "Sem dor", "Dor não anginosa", "Angina atípica", "Angina típica"}{[ChestPainType]}, type text),
+				    Ordem = Table.AddColumn(Dor, "Faixa ordem", each List.Min({9, Number.RoundDown([Probabilidade_Classe_1] * 10)}), Int64.Type),
+				    FaixaRisco = Table.AddColumn(Ordem, "Faixa de risco", each Text.From([Faixa ordem] * 10) & "–" & Text.From([Faixa ordem] * 10 + 10) & "%", type text),
+				    Final = Table.SelectColumns(FaixaRisco, {"Paciente", "Age", "Cholesterol", "MaxHR", "Oldpeak", "Predicao_Classe", "Probabilidade_Classe_1", "Sexo", "Dor no peito", "Faixa de risco", "Faixa ordem"})
+				in
+				    Final
+
+	annotation PBI_ResultType = Table
+

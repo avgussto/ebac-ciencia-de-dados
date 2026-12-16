@@ -1,0 +1,56 @@
+table matriz_confusao
+	lineageTag: 0ea7c105-e8de-4377-b408-34615627cc36
+
+	measure 'Doentes detectados' = CALCULATE(SUM(matriz_confusao[Contagem]), matriz_confusao[Rotulo_Verdadeiro] = "Classe 1", matriz_confusao[Rotulo_Predito] = "Classe 1") + 0
+		formatString: #,0
+		lineageTag: 69256eaf-575a-45fa-8358-8bdd365e2459
+
+	measure 'Doentes não detectados' = CALCULATE(SUM(matriz_confusao[Contagem]), matriz_confusao[Rotulo_Verdadeiro] = "Classe 1", matriz_confusao[Rotulo_Predito] = "Classe 0") + 0
+		formatString: #,0
+		lineageTag: 452e41ef-2175-4b66-9696-708f49853e9c
+
+	measure 'Alarmes falsos' = CALCULATE(SUM(matriz_confusao[Contagem]), matriz_confusao[Rotulo_Verdadeiro] = "Classe 0", matriz_confusao[Rotulo_Predito] = "Classe 1") + 0
+		formatString: #,0
+		lineageTag: fc597464-12a1-4dea-9a0b-1930ce3d1047
+
+	measure 'Saudáveis corretos' = CALCULATE(SUM(matriz_confusao[Contagem]), matriz_confusao[Rotulo_Verdadeiro] = "Classe 0", matriz_confusao[Rotulo_Predito] = "Classe 0") + 0
+		formatString: #,0
+		lineageTag: 887e5cea-7aef-4370-91d8-df5d7469f76b
+
+	column Rotulo_Verdadeiro
+		dataType: string
+		lineageTag: e60fa096-5687-4692-a30c-19ea9270071f
+		summarizeBy: none
+		sourceColumn: Rotulo_Verdadeiro
+
+		annotation SummarizationSetBy = User
+
+	column Rotulo_Predito
+		dataType: string
+		lineageTag: 8128f414-b37d-434c-bbcc-fad03e5c65d5
+		summarizeBy: none
+		sourceColumn: Rotulo_Predito
+
+		annotation SummarizationSetBy = User
+
+	column Contagem
+		dataType: int64
+		formatString: 0
+		lineageTag: 7e1c069d-5f11-441a-a010-34e8012b57b1
+		summarizeBy: none
+		sourceColumn: Contagem
+
+		annotation SummarizationSetBy = User
+
+	partition matriz_confusao = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents("C:\Users\SERGIO\Desktop\ebac-ciencia-de-dados\projeto-semantix-ia\dashboard-bi\data\matriz_confusao.csv"),[Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.None]),
+				    Cabecalhos = Table.PromoteHeaders(Fonte, [PromoteAllScalars=true]),
+				    Tipos = Table.TransformColumnTypes(Cabecalhos, {{"Contagem", Int64.Type}})
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table
+

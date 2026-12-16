@@ -1,0 +1,181 @@
+table heart1
+	lineageTag: ac190024-5bb0-49a7-8f79-984abab760d6
+
+	measure Pacientes = COUNTROWS(heart1)
+		formatString: #,0
+		lineageTag: 062c1c6b-9dc7-4429-b5bb-82cbe8bf27b1
+
+	measure '% com doença' = DIVIDE(SUM(heart1[HeartDisease]), COUNTROWS(heart1))
+		formatString: 0%
+		lineageTag: 9f47f506-0947-4214-8ec7-1bad29ac2a21
+
+	measure 'Idade média' = AVERAGE(heart1[Age])
+		formatString: 0.0
+		lineageTag: 71c508fe-df6a-4cb9-9188-aff542283cb5
+
+	measure 'Colesterol mediano' = MEDIAN(heart1[Cholesterol])
+		formatString: 0
+		lineageTag: 38ccc365-5b82-4104-accc-c5fdeaf5f2d4
+
+	column Age
+		dataType: int64
+		formatString: 0
+		lineageTag: 156d280d-a1a7-4399-ab13-cd65b9a951a5
+		summarizeBy: none
+		sourceColumn: Age
+
+		annotation SummarizationSetBy = User
+
+	column Sex
+		dataType: string
+		lineageTag: aff9ee7c-0bdc-4e14-a856-a5dc075d7de7
+		summarizeBy: none
+		sourceColumn: Sex
+
+		annotation SummarizationSetBy = User
+
+	column ChestPainType
+		dataType: string
+		lineageTag: ba05b9f9-9171-446f-87b9-c701ce796d69
+		summarizeBy: none
+		sourceColumn: ChestPainType
+
+		annotation SummarizationSetBy = User
+
+	column RestingBP
+		dataType: int64
+		formatString: 0
+		lineageTag: f2b452d5-3bc6-4598-8dc3-405bc59da313
+		summarizeBy: none
+		sourceColumn: RestingBP
+
+		annotation SummarizationSetBy = User
+
+	column Cholesterol
+		dataType: int64
+		formatString: 0
+		lineageTag: 59136c4c-93d6-4173-becd-015af670b3ac
+		summarizeBy: none
+		sourceColumn: Cholesterol
+
+		annotation SummarizationSetBy = User
+
+	column FastingBS
+		dataType: int64
+		formatString: 0
+		lineageTag: 606fa832-78e9-462a-9773-5a5f0c39148a
+		summarizeBy: none
+		sourceColumn: FastingBS
+
+		annotation SummarizationSetBy = User
+
+	column RestingECG
+		dataType: string
+		lineageTag: d0214cc6-23c7-4b11-ba07-33be551addfc
+		summarizeBy: none
+		sourceColumn: RestingECG
+
+		annotation SummarizationSetBy = User
+
+	column MaxHR
+		dataType: int64
+		formatString: 0
+		lineageTag: ac681295-c568-4100-9ae7-fc862715d4ea
+		summarizeBy: none
+		sourceColumn: MaxHR
+
+		annotation SummarizationSetBy = User
+
+	column ExerciseAngina
+		dataType: string
+		lineageTag: 5c913024-eeb0-4fee-883b-01425082a40f
+		summarizeBy: none
+		sourceColumn: ExerciseAngina
+
+		annotation SummarizationSetBy = User
+
+	column Oldpeak
+		dataType: double
+		formatString: 0.0
+		lineageTag: ef4e64fc-d1f4-4dcc-a169-16f78a60ae27
+		summarizeBy: none
+		sourceColumn: Oldpeak
+
+		annotation SummarizationSetBy = User
+
+	column ST_Slope
+		dataType: string
+		lineageTag: 1b6b5f8e-619e-4201-bb95-a91c5d55dc02
+		summarizeBy: none
+		sourceColumn: ST_Slope
+
+		annotation SummarizationSetBy = User
+
+	column HeartDisease
+		dataType: int64
+		formatString: 0
+		lineageTag: f6f5222f-ce85-4798-aeba-31a2d625fb8b
+		summarizeBy: none
+		sourceColumn: HeartDisease
+
+		annotation SummarizationSetBy = User
+
+	column 'Faixa etária'
+		dataType: string
+		lineageTag: 1d50e2b3-b219-4591-94b5-7d16c92a9236
+		summarizeBy: none
+		sourceColumn: Faixa etária
+
+		annotation SummarizationSetBy = User
+
+	column Sexo
+		dataType: string
+		lineageTag: 2efa4286-1b57-443a-ae73-53774d289086
+		summarizeBy: none
+		sourceColumn: Sexo
+
+		annotation SummarizationSetBy = User
+
+	column 'Dor no peito'
+		dataType: string
+		lineageTag: 4294a45d-bf62-4a38-b1b7-37dd02ae80a9
+		summarizeBy: none
+		sourceColumn: Dor no peito
+
+		annotation SummarizationSetBy = User
+
+	column 'Angina no esforço'
+		dataType: string
+		lineageTag: fe98c8c1-e2ad-4840-8d26-62861e182b36
+		summarizeBy: none
+		sourceColumn: Angina no esforço
+
+		annotation SummarizationSetBy = User
+
+	column 'Inclinação do ST'
+		dataType: string
+		lineageTag: b09447cc-1ee3-43fb-acf6-14176b19e3b6
+		summarizeBy: none
+		sourceColumn: Inclinação do ST
+
+		annotation SummarizationSetBy = User
+
+	partition heart1 = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents("C:\Users\SERGIO\Desktop\ebac-ciencia-de-dados\projeto-semantix-ia\dashboard-bi\data\heart1.csv"),[Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.None]),
+				    Cabecalhos = Table.PromoteHeaders(Fonte, [PromoteAllScalars=true]),
+				    Tipos = Table.TransformColumnTypes(Cabecalhos, {{"Age", Int64.Type}, {"RestingBP", Int64.Type}, {"Cholesterol", type number}, {"FastingBS", Int64.Type}, {"MaxHR", Int64.Type}, {"Oldpeak", type number}, {"HeartDisease", Int64.Type}}, "en-US"),
+				    Colesterol = Table.TransformColumns(Tipos, {{"Cholesterol", each Number.Round(_), Int64.Type}}),
+				    Faixa = Table.AddColumn(Colesterol, "Faixa etária", each Text.Replace([Age_group], "-", "–"), type text),
+				    Sexo = Table.AddColumn(Faixa, "Sexo", each if [Sex] = "M" then "Masculino" else "Feminino", type text),
+				    Dor = Table.AddColumn(Sexo, "Dor no peito", each Record.FieldOrDefault([ASY = "Sem dor", ATA = "Angina atípica", NAP = "Dor não anginosa", TA = "Angina típica"], [ChestPainType], [ChestPainType]), type text),
+				    Angina = Table.AddColumn(Dor, "Angina no esforço", each if [ExerciseAngina] = "Y" then "Sim" else "Não", type text),
+				    ST = Table.AddColumn(Angina, "Inclinação do ST", each Record.FieldOrDefault([Up = "Ascendente", Flat = "Plana", Down = "Descendente"], [ST_Slope], [ST_Slope]), type text),
+				    Final = Table.SelectColumns(ST, {"Age", "Sex", "ChestPainType", "RestingBP", "Cholesterol", "FastingBS", "RestingECG", "MaxHR", "ExerciseAngina", "Oldpeak", "ST_Slope", "HeartDisease", "Faixa etária", "Sexo", "Dor no peito", "Angina no esforço", "Inclinação do ST"})
+				in
+				    Final
+
+	annotation PBI_ResultType = Table
+

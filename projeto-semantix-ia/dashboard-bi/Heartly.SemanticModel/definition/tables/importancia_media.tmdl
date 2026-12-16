@@ -1,0 +1,40 @@
+table importancia_media
+	lineageTag: 5156ed6e-ee5d-4248-b8ee-adf24f3b3398
+
+	measure 'Importância média' = SUM(importancia_media[Importância])
+		formatString: 0%
+		lineageTag: 2c3eb770-d7ac-4e44-8db3-7460264d4191
+
+	column Variável
+		dataType: string
+		lineageTag: 0ac9321e-9351-4133-9381-6ce32d239098
+		summarizeBy: none
+		sourceColumn: Variável
+
+		annotation SummarizationSetBy = User
+
+	column Importância
+		dataType: double
+		formatString: 0%
+		lineageTag: 9682585c-16d1-4cd8-9704-43cfe9013a1d
+		summarizeBy: none
+		sourceColumn: Importância
+
+		annotation SummarizationSetBy = User
+
+	partition importancia_media = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents("C:\Users\SERGIO\Desktop\ebac-ciencia-de-dados\projeto-semantix-ia\dashboard-bi\data\importancia_features_modelos.csv"),[Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.None]),
+				    Cabecalhos = Table.PromoteHeaders(Fonte, [PromoteAllScalars=true]),
+				    Longo = Table.UnpivotOtherColumns(Cabecalhos, {"modelo"}, "Codigo", "Valor"),
+				    Numeros = Table.TransformColumnTypes(Longo, {{"Valor", type number}}, "en-US"),
+				    Media = Table.Group(Numeros, {"Codigo"}, {{"Importância", each List.Average([Valor]) / 100, type number}}),
+				    Nomes = Table.AddColumn(Media, "Variável", each Record.FieldOrDefault([Age = "Idade", ChestPainType = "Dor no peito", Cholesterol = "Colesterol", ExerciseAngina = "Angina no esforço", FastingBS = "Glicemia em jejum alta", MaxHR = "Freq. cardíaca máxima", Oldpeak = "Depressão do ST", ST_Slope = "Inclinação do ST", Sex = "Sexo"], [Codigo], [Codigo]), type text),
+				    Final = Table.SelectColumns(Nomes, {"Variável", "Importância"})
+				in
+				    Final
+
+	annotation PBI_ResultType = Table
+
