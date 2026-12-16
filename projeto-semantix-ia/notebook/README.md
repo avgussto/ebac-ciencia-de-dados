@@ -31,5 +31,3 @@ Conjunto de teste com 184 pacientes:
 - F1-Score: 0,88 para a classe 1
 
 - Acurácia: 86%
-
-Correção (dez/2026): a primeira versão preenchia o colesterol zerado usando a variável alvo, antes de separar treino e teste (vazamento de dados), e reportava acurácia de 88% e recall de 86%. Os números acima são os do notebook corrigido.

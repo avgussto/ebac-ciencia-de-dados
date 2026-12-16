@@ -20,8 +20,6 @@ O relatório está dividido em seções estratégicas:
 
 - Modelo: as métricas no teste (ROC-AUC, recall, F1 e acurácia), a matriz de confusão em linguagem simples, os hiperparâmetros escolhidos e o peso de cada variável (média dos 3 modelos de base)
 
-Redesenhado em dez/2026 (tema claro, taxas no lugar de somas, rótulos em português), junto com a correção do vazamento de dados descrita no README do projeto.
-
 ## Tecnologias e Ferramentas
 - Ferramenta: Microsoft Power BI Desktop.
 
